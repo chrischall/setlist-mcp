@@ -3,8 +3,12 @@
 // setlist/artist/venue object carries a `url`, and it survives BOTH view rungs
 // — `full` is untouched, and compact's `stripMediaUrls` removes only
 // media-named keys and image-extension URLs, neither of which `url` is
-// (`tests/view.test.ts` pins that). So this note — appended to each data tool's
-// description, but not to setlist_healthcheck — tells the model to surface that
-// `url` as a source link.
+// (`tests/view.test.ts` pins that).
+//
+// The rule in full is in the server instructions (src/instructions.ts), sent
+// once at initialize. This short form is still appended to each data tool's
+// description (not to setlist_healthcheck or setlist_id_from_url), because a
+// client that drops server instructions — mcp-host's aggregate connector — must
+// still attribute.
 export const ATTRIBUTION_NOTE =
-  ' Results include a setlist.fm `url`; when you present this data, cite it as a clickable source link to setlist.fm (their API terms require followable attribution — no nofollow). If a result has no `url`, link to https://www.setlist.fm instead.';
+  " Cite each result's setlist.fm `url` as a followable attribution link (API terms; no `url`: https://www.setlist.fm).";
