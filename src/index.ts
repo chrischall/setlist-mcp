@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { runMcp } from '@chrischall/mcp-utils';
 import { VERSION } from './version.js';
+import { SERVER_INSTRUCTIONS } from './instructions.js';
 import { client } from './client.js';
 import { registerArtistTools } from './tools/artists.js';
 import { registerSetlistTools } from './tools/setlists.js';
@@ -25,6 +26,8 @@ await runMcp({
   name: 'setlist-mcp',
   version: VERSION,
   deps: client,
+  // Attribution in full and how the tools chain, sent at initialize (src/instructions.ts).
+  instructions: SERVER_INSTRUCTIONS,
   banner:
     '[setlist-mcp] This project was developed and is maintained by AI (Claude Opus 4.8). Use at your own discretion.',
   tools: [
