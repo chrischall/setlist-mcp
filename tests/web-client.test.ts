@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { withCallSignal } from '@chrischall/mcp-utils';
 import { SetlistWebClient } from '../src/web-client.js';
 
 // Stub the global fetch (createApiClient binds it at construction → stub first).
@@ -63,6 +64,22 @@ describe('SetlistWebClient', () => {
     await vi.advanceTimersByTimeAsync(2000);
     await expect(p).resolves.toContain('ok');
     expect(n).toBe(2);
+  });
+
+  it('stops waiting in the 5xx backoff as soon as the caller cancels', async () => {
+    process.env.SETLIST_SESSION_COOKIE = 'c=1';
+    const fn = vi.fn(async () => new Response('gateway', { status: 502, headers: { 'content-type': 'text/html' } }));
+    vi.stubGlobal('fetch', fn);
+    const c = new SetlistWebClient({ paceMs: 0 });
+    const ac = new AbortController();
+    const started = Date.now();
+    const call = withCallSignal(ac.signal, () => c.fetchPage('/setlist/x.html'));
+    // Let the first 502 land, then cancel during the 1.2 s backoff.
+    await vi.waitFor(() => expect(fn).toHaveBeenCalledTimes(1));
+    ac.abort(new Error('cancelled by client'));
+    await expect(call).rejects.toThrow(/cancelled by client/);
+    expect(Date.now() - started).toBeLessThan(1000);
+    expect(fn).toHaveBeenCalledTimes(1);
   });
 
   it('does NOT retry a 5xx on the Wicket toggle — a replay could flip it back', async () => {

@@ -301,8 +301,6 @@ function isBatchFatal(err: unknown): boolean {
   );
 }
 
-const defaultSleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
-
 /**
  * Resolve each concert sequentially, pacing upstream calls to stay under
  * setlist.fm's rate limit and stopping (remaining → `pending`) once the
@@ -311,7 +309,6 @@ const defaultSleep = (ms: number): Promise<void> => new Promise((r) => setTimeou
  */
 export async function resolveConcerts(concerts: Concert[], deps: ResolveDeps): Promise<ResolveResult[]> {
   const baseRequest: RequestFn = deps.request;
-  const sleep = deps.sleep ?? defaultSleep;
   const now = deps.now ?? Date.now;
   const paceMs = deps.paceMs ?? PACE_MS;
   const budgetMs = deps.budgetMs ?? BUDGET_MS;
@@ -324,7 +321,8 @@ export async function resolveConcerts(concerts: Concert[], deps: ResolveDeps): P
   // not just between concerts: one concert can run a chain of up to five
   // calls, each with its own timeout and 429 retry.
   const start = now();
-  const throttle = createThrottle({ minIntervalMs: paceMs, now, sleep });
+  // No injected sleep → the throttle's own wait, which stops when the call is cancelled.
+  const throttle = createThrottle({ minIntervalMs: paceMs, now, ...(deps.sleep ? { sleep: deps.sleep } : {}) });
   const req: RequestFn = (method, path, opts) =>
     throttle(() => {
       if (now() - start >= budgetMs) throw new BudgetExhausted();
