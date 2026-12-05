@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterAll } from 'vitest';
+import { textOf } from '@chrischall/mcp-utils/test';
 import { ApiError } from '@chrischall/mcp-utils';
 import { client } from '../../src/client.js';
 import { webClient } from '../../src/web-client.js';
@@ -51,7 +52,7 @@ describe('attendance tools', () => {
 
   beforeEach(() => { mockApi.mockClear().mockResolvedValue(meta as never); mockPage.mockReset(); mockAjax.mockClear().mockResolvedValue('<ajax-response/>'); });
   afterAll(async () => { if (harness) await harness.close(); });
-  const parse = (r: { content: { text: string }[] }) => JSON.parse(r.content[0].text);
+  const parse = (r: Parameters<typeof textOf>[0]) => JSON.parse(textOf(r));
 
   it('setup', async () => { harness = await createTestHarness((s) => registerAttendanceTools(s, client)); });
 
@@ -193,7 +194,7 @@ describe('attendance — expired browser session', () => {
     mockRelift.mockClear();
   });
   afterAll(async () => { if (harness) await harness.close(); });
-  const parse = (r: { content: { text: string }[] }) => JSON.parse(r.content[0].text);
+  const parse = (r: Parameters<typeof textOf>[0]) => JSON.parse(textOf(r));
 
   it('setup', async () => { harness = await createTestHarness((s) => registerAttendanceTools(s, client)); });
 
@@ -256,7 +257,7 @@ describe('attendance — 5xx on the toggle', () => {
 
   beforeEach(() => { mockApi.mockClear().mockResolvedValue(meta as never); mockPage.mockReset(); mockAjax.mockReset().mockResolvedValue('<ajax-response/>'); });
   afterAll(async () => { if (harness) await harness.close(); });
-  const parse = (r: { content: { text: string }[] }) => JSON.parse(r.content[0].text);
+  const parse = (r: Parameters<typeof textOf>[0]) => JSON.parse(textOf(r));
   const gateway = () => new ApiError(504, 'setlist.fm (web) error 504');
 
   it('setup', async () => { harness = await createTestHarness((s) => registerAttendanceTools(s, client)); });
@@ -335,7 +336,7 @@ describe('attendance — concurrent writes', () => {
     mockAjax.mockReset().mockImplementation(async () => { await tick(); attended = !attended; return '<ajax-response/>'; });
   });
   afterAll(async () => { if (harness) await harness.close(); });
-  const parse = (r: { content: { text: string }[] }) => JSON.parse(r.content[0].text);
+  const parse = (r: Parameters<typeof textOf>[0]) => JSON.parse(textOf(r));
 
   it('setup', async () => { harness = await createTestHarness((s) => registerAttendanceTools(s, client)); });
 

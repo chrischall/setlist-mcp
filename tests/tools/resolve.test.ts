@@ -1,10 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterAll } from 'vitest';
+import { textOf } from '@chrischall/mcp-utils/test';
 import { ApiError, UnauthorizedError } from '@chrischall/mcp-utils';
 import { client, SetlistClient } from '../../src/client.js';
 import {
   registerResolveTools,
   resolveConcerts,
   summarizeResults,
+  type ResolveDeps,
 } from '../../src/tools/resolve.js';
 import { createTestHarness } from '../helpers.js';
 
@@ -23,7 +25,12 @@ function setlist(over: Record<string, unknown> = {}) {
 
 // Inject deps so the core runs instantly and deterministically (no real sleeps,
 // no shared-client mock).
-const fast = (request: ReturnType<typeof vi.fn>) => ({ request, sleep: async () => {}, paceMs: 0 });
+// `request` is a loosely typed vi.fn; the core's RequestFn is generic over the
+// response type, which no concrete mock satisfies, hence the one cast here.
+type Opts = { query?: Record<string, unknown> };
+type LooseRequest = (method: string, path: string, opts?: Opts) => Promise<unknown>;
+const asRequest = (request: LooseRequest) => request as unknown as ResolveDeps['request'];
+const fast = (request: LooseRequest): ResolveDeps => ({ request: asRequest(request), sleep: async () => {}, paceMs: 0 });
 
 describe('resolveConcerts (core)', () => {
   it('resolves a direct match with song counts', async () => {
@@ -33,7 +40,7 @@ describe('resolveConcerts (core)', () => {
   });
 
   it('passes the ISO date as dd-MM-yyyy and threads the city filter', async () => {
-    const request = vi.fn(async () => ({ setlist: [setlist()] }));
+    const request = vi.fn<LooseRequest>(async () => ({ setlist: [setlist()] }));
     await resolveConcerts([{ artist: 'TSO', date: '2025-12-13', city: 'Charlotte' }], fast(request));
     const [, path, opts] = request.mock.calls[0];
     expect(path).toBe('/1.0/search/setlists');
@@ -169,7 +176,7 @@ describe('resolveConcerts (core)', () => {
     expect(r.tourReference).toMatchObject({ tour: 'The Tour', fromDate: '2024-08-20', songCount: 3 });
     expect(r.tourReference?.songs).toEqual(['A', 'B', 'C']);
     // The tour lookup used the artist's mbid + tour name.
-    const tourCall = request.mock.calls.find((c) => (c[2] as { query?: Record<string, unknown> })?.query?.tourName);
+    const tourCall = request.mock.calls.find((c) => c[2]?.query?.tourName);
     expect((tourCall![2] as { query: Record<string, unknown> }).query).toMatchObject({ artistMbid: 'MB', tourName: 'The Tour' });
   });
 
@@ -199,7 +206,7 @@ describe('resolveConcerts (core)', () => {
     );
     const [a] = await resolveConcerts([{ artist: 'X', date: '2024-01-01' }], fast(req1));
     expect(a.tourReference).toBeUndefined();
-    expect(req1.mock.calls.some((c) => (c[2] as { query?: Record<string, unknown> })?.query?.tourName)).toBe(false);
+    expect(req1.mock.calls.some((c) => c[2]?.query?.tourName)).toBe(false);
 
     // Has a tour, but the tour search returns no other populated date.
     const stub = setlist({ sets: { set: [] }, tour: { name: 'T' } });
@@ -217,18 +224,18 @@ describe('resolveConcerts (core)', () => {
     );
     const [r] = await resolveConcerts([{ artist: 'X', date: '2024-01-01' }], fast(request));
     expect(r.tourReference).toBeUndefined();
-    expect(request.mock.calls.some((c) => (c[2] as { query?: Record<string, unknown> })?.query?.tourName)).toBe(false);
+    expect(request.mock.calls.some((c) => c[2]?.query?.tourName)).toBe(false);
   });
 
   it('skips the tour lookup entirely when tourFallback is false', async () => {
     const stub = setlist({ sets: { set: [] }, tour: { name: 'T' } });
-    const request = vi.fn(async () => ({ setlist: [stub] }));
+    const request = vi.fn<LooseRequest>(async () => ({ setlist: [stub] }));
     const [r] = await resolveConcerts(
       [{ artist: 'X', date: '2024-01-01' }],
-      { request, sleep: async () => {}, paceMs: 0, tourFallback: false },
+      { request: asRequest(request), sleep: async () => {}, paceMs: 0, tourFallback: false },
     );
     expect(r.tourReference).toBeUndefined();
-    expect(request.mock.calls.some((c) => (c[2] as { query?: Record<string, unknown> })?.query?.tourName)).toBe(false);
+    expect(request.mock.calls.some((c) => c[2]?.query?.tourName)).toBe(false);
   });
 
   it('paces upstream calls ~paceMs apart (does not burst)', async () => {
@@ -239,7 +246,7 @@ describe('resolveConcerts (core)', () => {
         { artist: 'A', date: '2025-01-01' },
         { artist: 'B', date: '2025-01-02' },
       ],
-      { request, sleep, now: () => 1000, paceMs: 500, budgetMs: Infinity },
+      { request: asRequest(request), sleep, now: () => 1000, paceMs: 500, budgetMs: Infinity },
     );
     expect(request).toHaveBeenCalledTimes(2);
     expect(sleep).toHaveBeenCalledTimes(1); // first call immediate, second paced
@@ -258,7 +265,7 @@ describe('resolveConcerts (core)', () => {
         { artist: 'B', date: '2025-01-02' },
         { artist: 'C', date: '2025-01-03' },
       ],
-      { request, sleep: async (ms) => { t += ms; }, now: () => t, paceMs: 0, budgetMs: 1500 },
+      { request: asRequest(request), sleep: async (ms) => { t += ms; }, now: () => t, paceMs: 0, budgetMs: 1500 },
     );
     expect(results[0].match).not.toBeNull();
     expect(results[1].match).not.toBeNull();
@@ -280,7 +287,7 @@ describe('resolveConcerts (core)', () => {
         { artist: 'Slow', date: '2025-01-01' },
         { artist: 'Next', date: '2025-01-02' },
       ],
-      { request, sleep: async (ms) => { t += ms; }, now: () => t, paceMs: 0, budgetMs: 1500 },
+      { request: asRequest(request), sleep: async (ms) => { t += ms; }, now: () => t, paceMs: 0, budgetMs: 1500 },
     );
     expect(request).toHaveBeenCalledTimes(1); // mbid / normalized fallbacks skipped
     expect(results[0]).toMatchObject({ match: null, pending: true });
@@ -297,7 +304,7 @@ describe('resolveConcerts (core)', () => {
     });
     const [r] = await resolveConcerts(
       [{ artist: 'Oasis', date: '2025-08-28' }],
-      { request, sleep: async (ms) => { t += ms; }, now: () => t, paceMs: 0, budgetMs: 1500 },
+      { request: asRequest(request), sleep: async (ms) => { t += ms; }, now: () => t, paceMs: 0, budgetMs: 1500 },
     );
     expect(request).toHaveBeenCalledTimes(1); // no tour search
     expect(r.match).toMatchObject({ setlistId: 's1', hasSongs: false });
@@ -339,7 +346,7 @@ describe('setlist_resolve_concerts tool', () => {
   afterAll(async () => {
     if (harness) await harness.close();
   });
-  const parse = (r: { content: { text: string }[] }) => JSON.parse(r.content[0].text);
+  const parse = (r: Parameters<typeof textOf>[0]) => JSON.parse(textOf(r));
 
   it('setup', async () => {
     harness = await createTestHarness((s) => registerResolveTools(s, client));

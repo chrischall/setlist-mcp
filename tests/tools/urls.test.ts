@@ -1,4 +1,5 @@
 import { describe, it, expect, afterAll } from 'vitest';
+import { textOf } from '@chrischall/mcp-utils/test';
 import { registerUrlTools, extractSetlistId } from '../../src/tools/urls.js';
 import { createTestHarness } from '../helpers.js';
 
@@ -61,7 +62,7 @@ describe('setlist_id_from_url tool', () => {
   afterAll(async () => {
     if (harness) await harness.close();
   });
-  const parse = (r: { content: { text: string }[] }) => JSON.parse(r.content[0].text);
+  const parse = (r: Parameters<typeof textOf>[0]) => JSON.parse(textOf(r));
 
   it('setup', async () => {
     harness = await createTestHarness((s) => registerUrlTools(s));

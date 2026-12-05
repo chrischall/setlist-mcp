@@ -1,13 +1,7 @@
-import { configDefaults, defineConfig } from 'vitest/config';
+import { defineFleetConfig } from '@chrischall/mcp-utils/test/vitest';
 
-export default defineConfig({
-  test: {
-    // Claude Code puts each agent worktree, a full copy of the repo, under .claude/worktrees/: without this a
-    // root `vitest run` runs every copy's tests too.
-    exclude: [...configDefaults.exclude, '**/.claude/**'],
-    coverage: {
-      provider: 'v8',
-      reporter: ['text', 'html'],
-    },
-  },
+// The fleet preset (vitest defaults plus the `.claude/**` agent-worktree exclude).
+// No coverage thresholds: this repo never enforced any, so only the reporters carry over.
+export default defineFleetConfig({
+  test: { coverage: { provider: 'v8', reporter: ['text', 'html'] } },
 });
