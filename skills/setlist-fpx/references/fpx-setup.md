@@ -23,13 +23,12 @@ Or run it without installing: `npx @fetchproxy/cli <verb> …`.
 half is the **ContextMint Bridge** extension. "fetchproxy" is the name of the
 protocol and the npm packages. You won't find it in a store under that name.
 
-- **Chrome:** the extension is **ContextMint Bridge**. Its Chrome Web Store
-  listing isn't public yet. Until it is, install a build from
-  <https://github.com/nullnet-app/contextmint-bridge/releases> (the bridge
-  repo's README has the sideload steps).
-- **Safari (macOS):** the **ContextMint Bridge** app, which will ship through
-  the App Store. Until that listing is public, use the same releases page.
-  Open the app once, then turn the extension on in Safari's Extensions
+- **Chrome:** install **ContextMint Bridge** from the Chrome Web Store, or
+  load a build from <https://github.com/nullnet-app/contextmint-bridge/releases>
+  unpacked (`chrome://extensions` → Developer mode → Load unpacked), verifying
+  it first with `shasum -a 256 -c contextmint-bridge-chrome-<version>.zip.sha256`.
+- **Safari (macOS):** install the **ContextMint Bridge** app from the App
+  Store. Open the app once, then turn the extension on in Safari's Extensions
   settings and allow it on the sites the skill uses. The app tells you where
   that setting is and whether Safari has it on.
 
