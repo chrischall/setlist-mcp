@@ -1,110 +1,17 @@
-import { describe, it, expect, beforeAll } from 'vitest';
-import { execSync, spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, copyFileSync, rmSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { defineServerBootSuite } from '@chrischall/mcp-utils/test';
 import { SERVER_INSTRUCTIONS } from '../src/instructions.js';
 
-// End-to-end boot guard. Spawns the REAL built artifacts and confirms they
-// answer tools/list — exactly what an MCP host does at install time. Catches an
-// eager-import crash in the bundle (no node_modules) and a wrong `bin` path.
-
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const BUNDLE = join(ROOT, 'dist', 'bundle.js');
-const BIN = join(ROOT, 'dist', 'index.js');
-
-beforeAll(() => {
-  if (!existsSync(BUNDLE) || !existsSync(BIN)) {
-    execSync('npm run build', { cwd: ROOT, stdio: 'ignore' });
-  }
-}, 120_000);
-
-/**
- * Spawn an MCP stdio server, run initialize + tools/list, return the tool names
- * and the `instructions` the initialize result carried.
- */
-function listToolsViaStdio(entry: string, cwd: string): Promise<{ names: string[]; instructions: string | undefined }> {
-  return new Promise((resolve, reject) => {
-    const child = spawn('node', [entry], {
-      cwd,
-      // No creds: the server must still boot and serve tools/list (deferred-config).
-      env: { ...process.env, SETLIST_API_KEY: '' },
-      stdio: ['pipe', 'pipe', 'pipe'],
-    });
-    let out = '';
-    let err = '';
-    let instructions: string | undefined;
-    const timer = setTimeout(() => {
-      child.kill('SIGKILL');
-      reject(new Error(`timed out; stderr:\n${err}`));
-    }, 15_000);
-
-    child.stdout.on('data', (d) => {
-      out += d.toString();
-      for (const line of out.split('\n')) {
-        const t = line.trim();
-        if (!t) continue;
-        let msg: { id?: number; result?: { tools?: { name: string }[]; instructions?: string } };
-        try {
-          msg = JSON.parse(t);
-        } catch {
-          continue;
-        }
-        if (msg.id === 0 && msg.result) instructions = msg.result.instructions;
-        if (msg.id === 1 && msg.result) {
-          clearTimeout(timer);
-          child.kill('SIGKILL');
-          resolve({ names: (msg.result.tools ?? []).map((x) => x.name), instructions });
-          return;
-        }
-      }
-    });
-    child.stderr.on('data', (d) => {
-      err += d.toString();
-    });
-    child.on('error', (e) => {
-      clearTimeout(timer);
-      reject(e);
-    });
-    child.on('close', (code) => {
-      if (out.indexOf('"id":1') === -1) {
-        clearTimeout(timer);
-        reject(new Error(`server exited (code ${code}) before tools/list; stderr:\n${err}`));
-      }
-    });
-
-    child.stdin.write(
-      '{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"boot-test","version":"1"}}}\n',
-    );
-    child.stdin.write('{"jsonrpc":"2.0","method":"notifications/initialized"}\n');
-    child.stdin.write('{"jsonrpc":"2.0","id":1,"method":"tools/list"}\n');
-  });
-}
-
-// Lower bound, not an exact count: the boot test must not break when tools are
-// added on other branches (the PR is CI-tested merged with main).
-const MIN_TOOLS = 10;
-
-describe('server boot (built artifacts)', () => {
-  it('bundled .mcpb (dist/bundle.js) boots WITHOUT node_modules and lists tools', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'setlist-mcpb-'));
-    try {
-      copyFileSync(BUNDLE, join(dir, 'bundle.js'));
-      const { names: tools, instructions } = await listToolsViaStdio(join(dir, 'bundle.js'), dir);
-      expect(tools.length).toBeGreaterThanOrEqual(MIN_TOOLS);
-      expect(tools).toContain('setlist_healthcheck');
-      expect(instructions).toBe(SERVER_INSTRUCTIONS);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  }, 30_000);
-
-  it('npm bin (dist/index.js) boots with node_modules and lists tools', async () => {
-    const { names: tools, instructions } = await listToolsViaStdio(BIN, ROOT);
-    expect(tools.length).toBeGreaterThanOrEqual(MIN_TOOLS);
-    expect(tools).toContain('setlist_healthcheck');
-    // The server's MCP instructions reach the client at initialize (src/instructions.ts).
-    expect(instructions).toBe(SERVER_INSTRUCTIONS);
-  }, 30_000);
+// End-to-end boot guard (the fleet suite): spawns the REAL built artifacts and
+// confirms they answer initialize + tools/list, exactly as an MCP host does at
+// install time. The npm bin boots with node_modules; dist/bundle.js boots alone
+// in a temp dir WITHOUT them (an eager-import crash in the .mcpb fails here).
+// SETLIST_API_KEY is blanked: boot must survive no credentials (deferred
+// config error), and initialize must carry the server instructions.
+defineServerBootSuite({
+  root: join(import.meta.dirname, '..'),
+  minTools: 10, // a floor, never the exact count
+  mustInclude: ['setlist_healthcheck'],
+  blankEnv: ['SETLIST_API_KEY'],
+  instructions: SERVER_INSTRUCTIONS,
 });

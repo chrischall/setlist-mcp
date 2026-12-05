@@ -10,7 +10,7 @@ import { registerUrlTools } from '../../src/tools/urls.js';
 import { registerUtilityTools } from '../../src/tools/utilities.js';
 import { ATTRIBUTION_NOTE } from '../../src/attribution.js';
 import { client } from '../../src/client.js';
-import { createTestHarness } from '../helpers.js';
+import { createTestHarness } from '@chrischall/mcp-utils/test';
 
 // setlist.fm's API terms require followable attribution wherever their data is
 // shown. Every tool that returns setlist.fm data must instruct the model to

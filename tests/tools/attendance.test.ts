@@ -1,10 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterAll } from 'vitest';
-import { textOf } from '@chrischall/mcp-utils/test';
 import { ApiError } from '@chrischall/mcp-utils';
 import { client } from '../../src/client.js';
 import { webClient } from '../../src/web-client.js';
 import { registerAttendanceTools, parseAttendance, looksLoggedOut } from '../../src/tools/attendance.js';
-import { createTestHarness } from '../helpers.js';
+import { createTestHarness, textOf } from '@chrischall/mcp-utils/test';
 
 const NOT_ATTENDED = `<div><a class="nestedInverse btn btn-primary text-uppercase" title="Add this setlist to your attended shows." onclick="var x=1;wicketAjaxGet('/?5:attend-link', function(){});return false;">I was there</a></div>`;
 const ATTENDED = `<div><a class="nestedInverse btn btn-info text-uppercase" title="Remove this setlist from your attended shows." onclick="wicketAjaxGet('/?5:remove-link', function(){});return false;">I was there</a></div>`;

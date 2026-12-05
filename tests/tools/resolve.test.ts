@@ -1,5 +1,4 @@
 import { describe, it, expect, vi, beforeEach, afterAll } from 'vitest';
-import { textOf } from '@chrischall/mcp-utils/test';
 import { ApiError, UnauthorizedError } from '@chrischall/mcp-utils';
 import { client, SetlistClient } from '../../src/client.js';
 import {
@@ -8,7 +7,7 @@ import {
   summarizeResults,
   type ResolveDeps,
 } from '../../src/tools/resolve.js';
-import { createTestHarness } from '../helpers.js';
+import { createTestHarness, textOf } from '@chrischall/mcp-utils/test';
 
 function setlist(over: Record<string, unknown> = {}) {
   return {

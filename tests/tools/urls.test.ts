@@ -1,7 +1,6 @@
 import { describe, it, expect, afterAll } from 'vitest';
-import { textOf } from '@chrischall/mcp-utils/test';
 import { registerUrlTools, extractSetlistId } from '../../src/tools/urls.js';
-import { createTestHarness } from '../helpers.js';
+import { createTestHarness, textOf } from '@chrischall/mcp-utils/test';
 
 describe('extractSetlistId', () => {
   it('extracts the 8-char hex id from a canonical setlist URL', () => {

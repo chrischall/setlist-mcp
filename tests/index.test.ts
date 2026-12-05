@@ -9,7 +9,7 @@ import { registerAttendanceTools } from '../src/tools/attendance.js';
 import { registerUrlTools } from '../src/tools/urls.js';
 import { registerUtilityTools } from '../src/tools/utilities.js';
 import { client } from '../src/client.js';
-import { createTestHarness } from './helpers.js';
+import { createTestHarness } from '@chrischall/mcp-utils/test';
 
 // Verify the tool registry covers all expected tools. We register every tool on
 // an McpServer and list them via a connected client.
