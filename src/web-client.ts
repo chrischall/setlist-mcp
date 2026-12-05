@@ -5,6 +5,7 @@ import {
   readEnvVar,
   createApiClient,
   createThrottle,
+  cancellableSleep,
   ApiError,
   type ApiClient,
   type Throttle,
@@ -25,7 +26,6 @@ try {
 const RETRY_5XX = 3; // www.setlist.fm intermittently returns 500/502/503 from its gateway
 const RETRY_DELAY_MS = 1200;
 const RETRYABLE_5XX = [500, 502, 503, 504];
-const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
 /**
  * Is this a transient gateway error (500/502/503/504)? Detected from
@@ -48,7 +48,9 @@ async function retryOn5xx<T>(fn: () => Promise<T>): Promise<T> {
     } catch (err) {
       lastErr = err;
       if (attempt < RETRY_5XX && isTransient5xx(err)) {
-        await sleep(RETRY_DELAY_MS);
+        // Rejects with the abort reason the moment the tool call is cancelled,
+        // so a cancelled call stops waiting instead of sleeping out the backoff.
+        await cancellableSleep(RETRY_DELAY_MS);
         continue;
       }
       throw err;
@@ -123,7 +125,8 @@ export class SetlistWebClient {
     this.throttle = createThrottle({
       minIntervalMs: deps.paceMs ?? WRITE_PACE_MS,
       now: deps.now ?? Date.now,
-      sleep: deps.sleep ?? sleep,
+      // Unset → the throttle's own cancellable wait.
+      ...(deps.sleep ? { sleep: deps.sleep } : {}),
     });
   }
 

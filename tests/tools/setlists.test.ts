@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterAll } from 'vitest';
 import { client } from '../../src/client.js';
 import { registerSetlistTools } from '../../src/tools/setlists.js';
-import { createTestHarness } from '../helpers.js';
+import { createTestHarness } from '@chrischall/mcp-utils/test';
 
 const mockRequest = vi.spyOn(client, 'request').mockResolvedValue(undefined as never);
 let harness: Awaited<ReturnType<typeof createTestHarness>>;

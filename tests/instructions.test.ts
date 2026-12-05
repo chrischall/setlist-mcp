@@ -11,7 +11,7 @@ import { registerAttendanceTools } from '../src/tools/attendance.js';
 import { registerUrlTools } from '../src/tools/urls.js';
 import { registerUtilityTools } from '../src/tools/utilities.js';
 import { client } from '../src/client.js';
-import { createTestHarness } from './helpers.js';
+import { createTestHarness } from '@chrischall/mcp-utils/test';
 
 // The server's MCP instructions (src/instructions.ts): the attribution rule in
 // full and how the tools chain, sent once at initialize. tests/server-boot.test.ts

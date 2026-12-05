@@ -5,8 +5,9 @@ MCP server for [setlist.fm](https://www.setlist.fm). Wraps the setlist.fm REST A
 ## Commands
 
 ```bash
-npm run build          # tsc + esbuild bundle → dist/index.js + dist/bundle.js
-npm test               # tsc typecheck + vitest run
+npm run build          # tsc + mcp-utils-bundle (esbuild) → dist/index.js + dist/bundle.js
+npm test               # tsc typecheck (src + tests) + vitest run
+npm run skills:check   # skills/setlist/SKILL.md's generated fleet sections are current (after a build)
 npm run test:watch     # vitest watch
 npm run test:coverage  # tsc typecheck + vitest run --coverage (v8 reporter, no thresholds)
 ```
@@ -88,17 +89,13 @@ Loaded via `dotenv` from `.env` next to `dist/` (guarded import; the mcpb bundle
 
 ## Testing
 
-Tests live in `tests/` (vitest). No real API calls — `fetch` (in `client.test.ts`) and `client.request` (in tool tests) are mocked. `tests/server-boot.test.ts` spawns the real built artifacts (`dist/bundle.js` with no `node_modules`, and `dist/index.js`) and asserts the `initialize` + `tools/list` handshake.
+Tests live in `tests/` (vitest). No real API calls — `fetch` (in `client.test.ts`) and `client.request` (in tool tests) are mocked. `tests/server-boot.test.ts` spawns the real built artifacts (`dist/bundle.js` with no `node_modules`, and `dist/index.js`) and asserts the `initialize` + `tools/list` handshake. The contract tests (boot, annotations, `_meta.mint`, packaging/roster/release files) run the `@chrischall/mcp-utils/test` kit over `tests/registrars.ts`; `npm test` typechecks `src` and `tests` (`tsconfig.test.json`).
 
 **Vitest gotcha (tool error-path tests):** when a `beforeEach(mockClear)` is in play, an *eager* `mockRejectedValue(...)` loses vitest's settled-result tracking and the rejection is mis-reported as unhandled, failing the test even though the handler caught it. Reject *lazily* instead: `mockRequest.mockImplementationOnce(() => Promise.reject(new Error(...)))`. See `tests/tools/utilities.test.ts`. A cousin: a `beforeEach(() => mock.mockReset())` **hook** combined with a fake-timer test whose mock returns a never-settling promise wedges the test into a 10s "Hook timed out" failure even after the assertion passes — reset the mock *inline* at the top of each test instead. See `tests/fetchproxy-cookie.test.ts`.
 
-## Versioning
+## Versioning & publishing
 
-Version lives in `src/version.ts` (`VERSION`, marked `// x-release-please-version`) and is mirrored into `package.json`, `manifest.json`, `server.json` (×2), and the two `.claude-plugin/*` manifests. **Don't hand-bump** — release-please owns it via the `extra-files` list in `release-please-config.json`. `versionSyncTest` (in `tests/version-sync.test.ts`) fails the build if any `x-release-please-version` marker drifts from `package.json`.
-
-## Publishing constraints
-
-The MCP Registry caps `server.json`'s `description` at **100 characters** — over that, `mcp-publisher publish` 422s. Check with `jq -r '.description | length' server.json`.
+Versioning (release-please owns every version-bearing file; never hand-bump) and the registry's 100-char `server.json` description cap are fleet conventions: see `docs/fleet-conventions.md` in [`chrischall/workflows`](https://github.com/chrischall/workflows). `tests/packaging.test.ts` and `tests/version-sync.test.ts` guard both here.
 
 <!-- pr-workflow:v3 -->
 ## Pull requests & release notes

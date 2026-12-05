@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { SetlistClient } from '../src/client.js';
 import { registerUtilityTools } from '../src/tools/utilities.js';
-import { createTestHarness } from './helpers.js';
+import { createTestHarness } from '@chrischall/mcp-utils/test';
 
 /**
  * A CDN/WAF block is not a rejected API key (chrischall/mcp-host#1015).
