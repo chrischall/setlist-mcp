@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.3.0](https://github.com/chrischall/setlist-mcp/compare/v1.2.0...v1.3.0) (2026-12-05)
+
+
+### Features
+
+* **server:** send the attribution rule and tool workflow as MCP server instructions ([#242](https://github.com/chrischall/setlist-mcp/issues/242)) ([a4ade65](https://github.com/chrischall/setlist-mcp/commit/a4ade6559405b96cd25821e71408fa9db992b6de))
+
+
+### Bug Fixes
+
+* adopt mcp-utils 3.13 shared kit (brief view, mint hints, bridge port) ([#243](https://github.com/chrischall/setlist-mcp/issues/243)) ([e4c7817](https://github.com/chrischall/setlist-mcp/commit/e4c7817dbf40909c07e6437d10426e24ab527cbb))
+* **deps:** Bump @chrischall/mcp-utils ([#232](https://github.com/chrischall/setlist-mcp/issues/232)) ([140b427](https://github.com/chrischall/setlist-mcp/commit/140b4278952fad7e6fd8e6a44edaf8c1fe2e83f9))
+* **deps:** Bump @chrischall/mcp-utils ([#236](https://github.com/chrischall/setlist-mcp/issues/236)) ([010b2f9](https://github.com/chrischall/setlist-mcp/commit/010b2f97e6d1d5eb37e63121cd528b056774c10e))
+* **deps:** bump mcp-utils to 3.13.1 and address 3.13 kit review follow-ups ([#245](https://github.com/chrischall/setlist-mcp/issues/245)) ([71fec45](https://github.com/chrischall/setlist-mcp/commit/71fec4575e3b8cde8c88f6b3992c87b27dfd97ba)), closes [#244](https://github.com/chrischall/setlist-mcp/issues/244)
+* **deps:** Bump the production-dependencies group with 4 updates ([#234](https://github.com/chrischall/setlist-mcp/issues/234)) ([0790682](https://github.com/chrischall/setlist-mcp/commit/0790682e1b6ecd03df02a9980343de64f3ee4247))
+* **deps:** Bump the security group across 1 directory with 2 updates ([#241](https://github.com/chrischall/setlist-mcp/issues/241)) ([9ca5164](https://github.com/chrischall/setlist-mcp/commit/9ca51648f8e045766eb656ff29bdf4f9dcf4d86b))
+
 ## [1.2.0](https://github.com/chrischall/setlist-mcp/compare/v1.1.9...v1.2.0) (2026-11-04)
 
 
