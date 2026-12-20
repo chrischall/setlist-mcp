@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/chrischall/setlist-mcp/compare/v1.3.0...v1.3.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **deps:** Bump @chrischall/mcp-utils from 3.13.2 to 3.14.0 in the production-dependencies group ([#248](https://github.com/chrischall/setlist-mcp/issues/248)) ([261a6aa](https://github.com/chrischall/setlist-mcp/commit/261a6aa4ea312354077008d9612d6fb553c1f35d))
+
 ## [1.3.0](https://github.com/chrischall/setlist-mcp/compare/v1.2.0...v1.3.0) (2026-12-13)
 
 
