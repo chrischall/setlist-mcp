@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.3.2](https://github.com/chrischall/setlist-mcp/compare/v1.3.1...v1.3.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** bump @chrischall/mcp-utils to 3.17.1 ([#253](https://github.com/chrischall/setlist-mcp/issues/253)) ([b60718a](https://github.com/chrischall/setlist-mcp/commit/b60718aecb819f465d9e8e9f5474d8a54a43c023))
+* **deps:** bump the MCP SDK to 2.6.0 ([#254](https://github.com/chrischall/setlist-mcp/issues/254)) ([f79126e](https://github.com/chrischall/setlist-mcp/commit/f79126efe132b65bb896385f4bb5a1087727a3ef))
+
+
+### Documentation
+
+* **skills:** regenerate the setup section(s) of SKILL.md ([#250](https://github.com/chrischall/setlist-mcp/issues/250)) ([1877bc1](https://github.com/chrischall/setlist-mcp/commit/1877bc1cb9d6710838646d9584075c131cb2b2ce))
+
 ## [1.3.1](https://github.com/chrischall/setlist-mcp/compare/v1.3.0...v1.3.1) (2026-12-20)
 
 
