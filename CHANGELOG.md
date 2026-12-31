@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.3](https://github.com/chrischall/setlist-mcp/compare/v1.3.2...v1.3.3) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** bump @chrischall/mcp-utils to 3.17.2 and fetchproxy to 3.10.1 ([#258](https://github.com/chrischall/setlist-mcp/issues/258)) ([09bb19d](https://github.com/chrischall/setlist-mcp/commit/09bb19dfe0001ae8a4868922698f44fe50bb3df6))
+* **deps:** Bump the production-dependencies group with 2 updates ([#256](https://github.com/chrischall/setlist-mcp/issues/256)) ([60c00b2](https://github.com/chrischall/setlist-mcp/commit/60c00b2f4ef851ce89ec65882e16bab3d456102c))
+
 ## [1.3.2](https://github.com/chrischall/setlist-mcp/compare/v1.3.1...v1.3.2) (2026-12-23)
 
 
